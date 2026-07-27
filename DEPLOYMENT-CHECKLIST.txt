@@ -1,0 +1,15 @@
+GROWTH ACADEMY PWA — GITHUB DEPLOYMENT CHECKLIST
+
+[ ] Create repository
+[ ] Upload every file to repository root
+[ ] Settings > Pages
+[ ] Source: Deploy from a branch
+[ ] Branch: main
+[ ] Folder: /(root)
+[ ] Save
+[ ] Open published HTTPS URL
+[ ] Test assignment submission
+[ ] Test Coach View review and advance
+[ ] Test Reset Demo
+[ ] Install on iPhone using Safari > Share > Add to Home Screen
+[ ] Install on Android using Chrome > Install app

@@ -1,0 +1,1243 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#24211f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Growth Academy" />
+  <meta name="description" content="The Growth Academy client training system demo." />
+  <title>The Growth Academy</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="brand-mark.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <style>
+    :root {
+      --paper: #f8f5ee;
+      --surface: #fffdf9;
+      --surface-2: #f1ece2;
+      --ink: #24211f;
+      --muted: #756d62;
+      --line: #ded5c7;
+      --gold: #b68213;
+      --gold-strong: #8f650c;
+      --gold-soft: #ead9ae;
+      --success: #315d43;
+      --warning: #9f5d16;
+      --danger: #8f3434;
+      --shadow: 0 18px 45px rgba(38, 31, 23, 0.09);
+      --shadow-soft: 0 8px 24px rgba(38, 31, 23, 0.06);
+      --radius: 22px;
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Baskerville, Georgia, serif;
+      --sans: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--paper); scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 92% 7%, rgba(182, 130, 19, 0.08), transparent 24rem),
+        var(--paper);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; }
+
+    .app-shell {
+      width: min(100%, 720px);
+      min-height: 100vh;
+      margin: 0 auto;
+      background: rgba(248, 245, 238, 0.94);
+      border-left: 1px solid rgba(222, 213, 199, 0.6);
+      border-right: 1px solid rgba(222, 213, 199, 0.6);
+      position: relative;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: calc(16px + env(safe-area-inset-top)) 22px 16px;
+      background: rgba(248, 245, 238, 0.94);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(222, 213, 199, 0.78);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      padding: 5px;
+      border: 1px solid var(--gold-soft);
+      background: var(--ink);
+      border-radius: 12px;
+      box-shadow: var(--shadow-soft);
+      flex: 0 0 auto;
+    }
+    .brand-mark img { width: 100%; height: 100%; display: block; }
+    .brand-copy { min-width: 0; }
+    .brand-name {
+      margin: 0;
+      font: 700 20px/1 var(--serif);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-kicker {
+      margin: 4px 0 0;
+      color: var(--gold-strong);
+      font-size: 10px;
+      letter-spacing: 0.17em;
+      text-transform: uppercase;
+    }
+
+    .icon-button {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      box-shadow: var(--shadow-soft);
+    }
+    .icon-button:hover { border-color: var(--gold); }
+    .icon-button svg { width: 22px; height: 22px; }
+
+    main { padding: 28px 22px calc(112px + env(safe-area-inset-bottom)); }
+    .view { display: none; animation: fadeIn 180ms ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--gold-strong);
+      font-size: 12px;
+      letter-spacing: 0.17em;
+      text-transform: uppercase;
+      font-weight: 750;
+    }
+    h1, h2, h3 { font-family: var(--serif); }
+    h1 {
+      margin: 0;
+      max-width: 620px;
+      font-size: clamp(40px, 8vw, 66px);
+      line-height: 0.98;
+      letter-spacing: -0.035em;
+    }
+    h2 { margin: 0; font-size: 31px; line-height: 1.08; letter-spacing: -0.025em; }
+    h3 { margin: 0; font-size: 23px; line-height: 1.12; }
+    .lead {
+      margin: 15px 0 0;
+      max-width: 590px;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.65;
+    }
+
+    .hero { position: relative; overflow: hidden; padding: 10px 0 24px; }
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -48px;
+      top: 0;
+      width: 190px;
+      height: 190px;
+      border: 1px solid rgba(182, 130, 19, 0.12);
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 18px rgba(182, 130, 19, 0.03), inset 0 0 0 40px rgba(182, 130, 19, 0.02);
+      pointer-events: none;
+    }
+
+    .assignment-card,
+    .panel,
+    .phase-card,
+    .feedback-card,
+    .metric-card,
+    .coach-client-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .assignment-card { margin-top: 18px; padding: 22px; position: relative; overflow: hidden; }
+    .assignment-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 5px;
+      background: linear-gradient(180deg, #d6aa38, var(--gold));
+    }
+    .assignment-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .phase-pill, .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border-radius: 999px;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 750;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .phase-pill { color: var(--gold-strong); background: #f6ecd2; border: 1px solid #ead7a5; }
+    .status-pill { color: var(--muted); background: var(--surface-2); border: 1px solid var(--line); }
+    .status-pill.waiting { color: var(--warning); background: #fff0d9; border-color: #efcf9e; }
+    .status-pill.complete { color: var(--success); background: #e8f2eb; border-color: #bed6c6; }
+    .assignment-title { margin: 20px 0 8px; font: 700 34px/1.05 var(--serif); letter-spacing: -0.025em; }
+    .assignment-copy { margin: 0; color: var(--muted); line-height: 1.58; }
+    .assignment-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .assignment-meta span { display: inline-flex; align-items: center; gap: 7px; }
+    .assignment-meta svg { width: 16px; height: 16px; color: var(--gold-strong); }
+
+    .primary-button, .secondary-button, .text-button, .danger-button {
+      border: 0;
+      border-radius: 15px;
+      min-height: 52px;
+      padding: 14px 18px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+    .primary-button {
+      width: 100%;
+      margin-top: 18px;
+      color: #fff;
+      background: linear-gradient(135deg, #c89623, #a86f06);
+      box-shadow: 0 12px 26px rgba(166, 111, 8, 0.22);
+    }
+    .primary-button:hover { filter: brightness(0.98); transform: translateY(-1px); }
+    .primary-button:active { transform: translateY(0); }
+    .primary-button:disabled { cursor: not-allowed; opacity: 0.5; transform: none; }
+    .secondary-button { background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); }
+    .text-button { background: transparent; color: var(--gold-strong); min-height: auto; padding: 8px 0; }
+    .danger-button { background: #fff0f0; color: var(--danger); border: 1px solid #e7c1c1; }
+
+    .progress-panel { margin-top: 18px; padding: 20px; display: grid; grid-template-columns: 92px 1fr; gap: 20px; align-items: center; }
+    .progress-ring {
+      --pct: 25;
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: conic-gradient(var(--gold) calc(var(--pct) * 1%), #ebe5da 0);
+      position: relative;
+    }
+    .progress-ring::after { content: ""; position: absolute; inset: 9px; border-radius: 50%; background: var(--surface); }
+    .progress-ring > span { position: relative; z-index: 1; text-align: center; font: 700 25px/1 var(--serif); }
+    .progress-ring small { display: block; margin-top: 5px; color: var(--muted); font: 650 9px/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; }
+    .progress-copy strong { display: block; font: 700 23px/1.15 var(--serif); }
+    .progress-copy p { margin: 5px 0 12px; color: var(--gold-strong); font-weight: 700; }
+    .progress-bar { height: 9px; border-radius: 99px; overflow: hidden; background: #e9e4db; }
+    .progress-bar > span { display: block; height: 100%; width: 25%; border-radius: inherit; background: linear-gradient(90deg, #d3a430, var(--gold)); transition: width 260ms ease; }
+    .progress-caption { margin-top: 10px; color: var(--muted); font-size: 13px; }
+
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 14px; margin: 30px 0 13px; }
+    .section-heading p { margin: 0 0 3px; color: var(--muted); font-size: 13px; }
+
+    .feedback-card { padding: 20px; display: grid; grid-template-columns: 42px 1fr; gap: 14px; align-items: start; }
+    .feedback-icon { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: #f6ecd2; color: var(--gold-strong); font: 700 27px/1 var(--serif); }
+    .feedback-card h3 { font-size: 19px; }
+    .feedback-card p { margin: 8px 0 0; color: var(--muted); line-height: 1.55; }
+    .feedback-meta { margin-top: 11px; color: var(--gold-strong); font-size: 12px; font-weight: 750; letter-spacing: 0.04em; text-transform: uppercase; }
+
+    .academy-intro { margin-bottom: 22px; }
+    .method-strip {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .method-step { padding: 12px 8px; border-radius: 14px; text-align: center; border: 1px solid var(--line); background: var(--surface); }
+    .method-step span { display: block; color: var(--gold-strong); font-size: 10px; font-weight: 850; letter-spacing: 0.1em; text-transform: uppercase; }
+    .method-step strong { display: block; margin-top: 4px; font-family: var(--serif); font-size: 16px; }
+
+    .phase-list { display: grid; gap: 14px; }
+    .phase-card { overflow: hidden; }
+    .phase-card.active { border-color: #d7b460; box-shadow: var(--shadow); }
+    .phase-header {
+      width: 100%;
+      border: 0;
+      padding: 20px;
+      background: transparent;
+      text-align: left;
+      display: grid;
+      grid-template-columns: 54px 1fr auto;
+      gap: 14px;
+      align-items: center;
+      color: inherit;
+    }
+    .phase-number {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      font: 700 25px/1 var(--serif);
+      color: var(--muted);
+    }
+    .phase-card.active .phase-number { background: #f7edd5; color: var(--gold-strong); border-color: #e5cc91; }
+    .phase-title { font: 700 24px/1 var(--serif); }
+    .phase-subtitle { margin-top: 6px; color: var(--gold-strong); font-size: 13px; font-weight: 750; }
+    .phase-tag { margin-top: 8px; color: var(--muted); font-size: 12px; }
+    .chevron { width: 22px; height: 22px; transition: transform 180ms ease; }
+    .phase-card.expanded .chevron { transform: rotate(180deg); }
+    .phase-body { display: none; border-top: 1px solid var(--line); padding: 0 20px 20px; }
+    .phase-card.expanded .phase-body { display: block; }
+    .phase-description { margin: 16px 0; color: var(--muted); line-height: 1.55; }
+    .assignment-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 9px; }
+    .assignment-row {
+      display: grid;
+      grid-template-columns: 28px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 13px 12px;
+      border-radius: 14px;
+      background: var(--paper);
+      border: 1px solid transparent;
+    }
+    .assignment-row.current { background: #fff7e6; border-color: #ead09a; }
+    .assignment-row button { border: 0; background: transparent; color: var(--gold-strong); font-weight: 800; padding: 5px; }
+    .state-dot { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line); color: var(--muted); background: var(--surface); font-size: 12px; }
+    .state-dot.reviewed { color: #fff; background: var(--success); border-color: var(--success); }
+    .state-dot.submitted { color: #fff; background: var(--warning); border-color: var(--warning); }
+    .state-dot.current { color: #fff; background: var(--gold); border-color: var(--gold); }
+    .assignment-row-title { font-weight: 750; }
+    .assignment-row-meta { margin-top: 3px; color: var(--muted); font-size: 12px; }
+    .locked { opacity: 0.58; }
+
+    .progress-hero { padding: 22px; display: grid; grid-template-columns: 116px 1fr; gap: 20px; align-items: center; }
+    .progress-hero .progress-ring { width: 110px; height: 110px; }
+    .progress-hero .progress-ring::after { inset: 11px; }
+    .progress-hero .progress-ring > span { font-size: 31px; }
+    .progress-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 18px; }
+    .metric-card { padding: 17px; }
+    .metric-card strong { display: block; font: 700 28px/1 var(--serif); }
+    .metric-card span { display: block; margin-top: 7px; color: var(--muted); font-size: 12px; }
+    .timeline { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+    .timeline li { display: grid; grid-template-columns: 24px 1fr; gap: 12px; align-items: start; }
+    .timeline-marker { width: 18px; height: 18px; margin-top: 2px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 5px #e7f0ea; }
+    .timeline h3 { font-family: var(--sans); font-size: 15px; }
+    .timeline p { margin: 4px 0 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      z-index: 18;
+      width: min(100%, 720px);
+      transform: translateX(-50%);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 9px 14px calc(9px + env(safe-area-inset-bottom));
+      background: rgba(255, 253, 249, 0.96);
+      backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(222, 213, 199, 0.88);
+    }
+    .nav-button {
+      min-height: 58px;
+      border: 0;
+      border-radius: 14px;
+      background: transparent;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      align-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 750;
+    }
+    .nav-button svg { width: 22px; height: 22px; }
+    .nav-button.active { color: var(--gold-strong); background: #f8efd9; }
+
+    dialog {
+      width: min(calc(100% - 26px), 640px);
+      max-height: min(88vh, 860px);
+      border: 0;
+      border-radius: 24px;
+      padding: 0;
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 30px 90px rgba(24, 19, 14, 0.28);
+    }
+    dialog::backdrop { background: rgba(28, 23, 19, 0.55); backdrop-filter: blur(4px); }
+    .dialog-header { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 18px 20px; background: rgba(255, 253, 249, 0.96); backdrop-filter: blur(16px); border-bottom: 1px solid var(--line); }
+    .dialog-header h2 { font-size: 24px; }
+    .dialog-body { padding: 22px; overflow: auto; }
+    .briefing { padding: 17px; border-radius: 16px; background: #faf3df; border: 1px solid #ead5a3; color: #5d491f; line-height: 1.55; }
+    .form-section { margin-top: 24px; }
+    .form-section h3 { font-family: var(--sans); font-size: 16px; margin-bottom: 8px; }
+    .form-section > p { margin: 0 0 11px; color: var(--muted); line-height: 1.48; font-size: 14px; }
+    textarea, input[type="text"], input[type="date"], select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+      color: var(--ink);
+      padding: 13px 14px;
+      outline: none;
+    }
+    textarea { min-height: 120px; resize: vertical; line-height: 1.5; }
+    textarea:focus, input:focus, select:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(182, 130, 19, 0.13); }
+    .range-row { display: grid; grid-template-columns: 1fr 44px; align-items: center; gap: 13px; }
+    input[type="range"] { width: 100%; accent-color: var(--gold); }
+    .range-value { width: 44px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); font-weight: 850; }
+    .check-grid { display: grid; gap: 9px; }
+    .check-option { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border-radius: 13px; border: 1px solid var(--line); background: #fff; }
+    .check-option input { margin-top: 2px; width: 18px; height: 18px; accent-color: var(--gold); }
+    .form-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; }
+    .submission-confirmation { display: none; padding: 26px 10px 8px; text-align: center; }
+    .submission-confirmation.show { display: block; }
+    .check-seal { width: 72px; height: 72px; margin: 0 auto 18px; border-radius: 50%; display: grid; place-items: center; background: #e8f2eb; color: var(--success); border: 1px solid #bed6c6; font-size: 36px; }
+    .submission-confirmation p { color: var(--muted); line-height: 1.55; }
+
+    .menu-dialog { width: min(calc(100% - 26px), 420px); }
+    .menu-list { display: grid; gap: 8px; }
+    .menu-item { width: 100%; min-height: 52px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; color: var(--ink); font-weight: 750; text-align: left; }
+    .menu-item:hover { border-color: var(--gold); }
+    .menu-item small { color: var(--muted); font-weight: 500; }
+
+    .coach-shell { width: min(100%, 1060px); }
+    .coach-shell main { padding-bottom: 40px; }
+    .coach-header-actions { display: flex; gap: 8px; }
+    .coach-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 20px; }
+    .coach-summary .metric-card strong { font-size: 34px; }
+    .coach-layout { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); gap: 16px; margin-top: 16px; }
+    .coach-panel { padding: 18px; }
+    .coach-panel h2 { font-size: 26px; }
+    .coach-client-list { display: grid; gap: 10px; margin-top: 15px; }
+    .coach-client-card { width: 100%; text-align: left; padding: 15px; display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 12px; color: inherit; }
+    .coach-client-card.selected { border-color: var(--gold); background: #fff8e9; }
+    .avatar { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--gold-strong); font-weight: 850; }
+    .client-name { font-weight: 850; }
+    .client-meta { margin-top: 3px; color: var(--muted); font-size: 12px; }
+    .client-status { font-size: 11px; font-weight: 850; border-radius: 99px; padding: 7px 9px; background: var(--surface-2); color: var(--muted); }
+    .client-status.attention { color: var(--danger); background: #fff0f0; }
+    .client-status.review { color: var(--warning); background: #fff0d9; }
+    .client-status.track { color: var(--success); background: #e8f2eb; }
+    .coach-detail { min-height: 520px; }
+    .client-detail-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+    .client-detail-head p { margin: 7px 0 0; color: var(--muted); }
+    .detail-section { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+    .detail-section h3 { font-family: var(--sans); font-size: 15px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold-strong); }
+    .response-block { margin-top: 12px; padding: 15px; border-radius: 14px; background: var(--paper); border: 1px solid var(--line); }
+    .response-block strong { display: block; font-size: 13px; }
+    .response-block p { margin: 7px 0 0; color: var(--muted); line-height: 1.5; white-space: pre-wrap; }
+    .empty-state { display: grid; place-items: center; min-height: 360px; text-align: center; color: var(--muted); }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(90px + env(safe-area-inset-bottom));
+      z-index: 50;
+      transform: translate(-50%, 20px);
+      max-width: calc(100% - 32px);
+      padding: 12px 16px;
+      border-radius: 999px;
+      background: #29241f;
+      color: #fff;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: 180ms ease;
+      box-shadow: var(--shadow);
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    .demo-banner { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 14px; background: #29241f; color: #fff; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
+    .demo-dot { width: 7px; height: 7px; border-radius: 50%; background: #d7ac3e; }
+
+    @media (max-width: 760px) {
+      .app-shell { border: 0; }
+      .coach-shell { width: 100%; }
+      .coach-layout { grid-template-columns: 1fr; }
+      .coach-summary { grid-template-columns: 1fr 1fr; }
+      .coach-summary .metric-card:first-child { grid-column: 1 / -1; }
+    }
+    @media (max-width: 520px) {
+      main { padding-left: 16px; padding-right: 16px; }
+      .topbar { padding-left: 16px; padding-right: 16px; }
+      .brand-kicker { display: none; }
+      .brand-name { font-size: 18px; }
+      .assignment-top { align-items: center; }
+      .progress-panel, .progress-hero { grid-template-columns: 1fr; text-align: center; }
+      .progress-ring { margin: 0 auto; }
+      .progress-copy { text-align: left; }
+      .progress-hero .progress-copy { text-align: center; }
+      .method-strip { grid-template-columns: 1fr; }
+      .phase-header { grid-template-columns: 48px 1fr auto; padding: 17px 15px; }
+      .phase-number { width: 46px; height: 46px; }
+      .phase-title { font-size: 21px; }
+      .phase-body { padding-left: 15px; padding-right: 15px; }
+      .assignment-row { grid-template-columns: 26px 1fr; }
+      .assignment-row button { grid-column: 2; justify-self: start; padding-left: 0; }
+      .form-grid { grid-template-columns: 1fr; }
+      .coach-summary { grid-template-columns: 1fr; }
+      .coach-summary .metric-card:first-child { grid-column: auto; }
+      .coach-client-card { grid-template-columns: 42px 1fr; }
+      .client-status { grid-column: 2; justify-self: start; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="clientApp" class="app-shell">
+    <div class="demo-banner"><span class="demo-dot"></span>Interactive V1 demo · Sample data only</div>
+    <header class="topbar">
+      <div class="brand" aria-label="The Growth Academy">
+        <div class="brand-mark" aria-hidden="true"><img src="brand-mark.svg" alt="" /></div>
+        <div class="brand-copy">
+          <p class="brand-name">The Growth Academy</p>
+          <p class="brand-kicker">Clarity · Confidence · Momentum</p>
+        </div>
+      </div>
+      <button class="icon-button" id="menuButton" aria-label="Open menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </header>
+
+    <main>
+      <section class="view active" id="todayView" data-view="today">
+        <div class="hero">
+          <p class="eyebrow">Welcome back, Alex</p>
+          <h1>Your next assignment.</h1>
+          <p class="lead">Continue your current training phase. Complete the assignment, receive instructor feedback, and advance when the standard is met.</p>
+        </div>
+
+        <article class="assignment-card" id="currentAssignmentCard">
+          <div class="assignment-top">
+            <span class="phase-pill" id="currentPhasePill">Phase 1 · Orientation</span>
+            <span class="status-pill" id="currentStatusPill">Ready</span>
+          </div>
+          <h2 class="assignment-title" id="currentAssignmentTitle">Current Reality Audit</h2>
+          <p class="assignment-copy" id="currentAssignmentCopy">Establish an honest baseline for the business before selecting the next priority.</p>
+          <div class="assignment-meta">
+            <span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              <span id="assignmentTime">8 minutes</span>
+            </span>
+            <span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+              Reflection · Check · Commitment
+            </span>
+          </div>
+          <button class="primary-button" id="continueButton">Continue Training →</button>
+        </article>
+
+        <section class="panel progress-panel" aria-label="Phase progress">
+          <div class="progress-ring" id="phaseProgressRing" style="--pct:25"><span><b id="phaseProgressValue">25%</b><small>Phase</small></span></div>
+          <div class="progress-copy">
+            <strong id="phaseProgressTitle">Phase 1 in progress</strong>
+            <p id="phaseProgressSubtitle">Learn the Standard</p>
+            <div class="progress-bar"><span id="phaseProgressBar" style="width:25%"></span></div>
+            <div class="progress-caption" id="phaseProgressCaption">1 of 4 assignments reviewed</div>
+          </div>
+        </section>
+
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Instructor feedback</p>
+            <h2>Latest debrief</h2>
+          </div>
+        </div>
+        <article class="feedback-card" id="latestFeedbackCard">
+          <div class="feedback-icon">“</div>
+          <div>
+            <h3 id="feedbackAssignment">Mission Brief</h3>
+            <p id="feedbackText">Your destination is strong. Keep the next 90 days centered on one measurable business result so every decision has a clear filter.</p>
+            <div class="feedback-meta" id="feedbackMeta">Reviewed by Brendon · Phase 1</div>
+          </div>
+        </article>
+      </section>
+
+      <section class="view" id="academyView" data-view="academy">
+        <div class="academy-intro">
+          <p class="eyebrow">Academy training phases</p>
+          <h1>Learn it. Practice it. Prove it.</h1>
+          <p class="lead">The program follows the same progression used in academy training: establish the standard, build skill through repetition and feedback, then perform under evaluation.</p>
+          <div class="method-strip" aria-label="Three-phase method">
+            <div class="method-step"><span>Phase 1</span><strong>Introduction</strong></div>
+            <div class="method-step"><span>Phase 2</span><strong>Repetition</strong></div>
+            <div class="method-step"><span>Phase 3</span><strong>Testing</strong></div>
+          </div>
+        </div>
+        <div class="phase-list" id="phaseList"></div>
+      </section>
+
+      <section class="view" id="progressView" data-view="progress">
+        <p class="eyebrow">Client progress</p>
+        <h1>Training record.</h1>
+        <p class="lead">Assignments, instructor reviews and phase advancement remain visible in one place.</p>
+
+        <section class="panel progress-hero" style="margin-top:22px">
+          <div class="progress-ring" id="overallProgressRing" style="--pct:7"><span><b id="overallProgressValue">7%</b><small>Overall</small></span></div>
+          <div class="progress-copy">
+            <strong id="overallProgressTitle">Orientation</strong>
+            <p id="overallProgressSubtitle">Learn the Standard</p>
+            <div class="progress-bar"><span id="overallProgressBar" style="width:7%"></span></div>
+            <div class="progress-caption" id="overallProgressCaption">1 of 14 assignments reviewed</div>
+          </div>
+        </section>
+
+        <div class="progress-stats">
+          <article class="metric-card"><strong id="statCompleted">1</strong><span>Assignments reviewed</span></article>
+          <article class="metric-card"><strong id="statWaiting">0</strong><span>Awaiting feedback</span></article>
+          <article class="metric-card"><strong id="statPhase">1</strong><span>Current phase</span></article>
+          <article class="metric-card"><strong id="statNext">1</strong><span>Next active assignment</span></article>
+        </div>
+
+        <div class="section-heading"><div><p class="eyebrow">Record</p><h2>Completed standards</h2></div></div>
+        <section class="panel" style="padding:20px"><ul class="timeline" id="progressTimeline"></ul></section>
+
+        <div class="section-heading"><div><p class="eyebrow">Feedback</p><h2>Instructor notes</h2></div></div>
+        <article class="feedback-card" id="progressFeedbackCard"></article>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-button active" data-nav="today">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5M9.5 20v-6h5v6"/></svg>
+        Today
+      </button>
+      <button class="nav-button" data-nav="academy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5A3.5 3.5 0 0 1 7.5 2H20v17H7.5A3.5 3.5 0 0 0 4 22z"/><path d="M4 5.5v13A3.5 3.5 0 0 1 7.5 15H20"/></svg>
+        Academy
+      </button>
+      <button class="nav-button" data-nav="progress">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V9M10 19V5M16 19v-7M22 19V2"/></svg>
+        Progress
+      </button>
+    </nav>
+  </div>
+
+  <div id="coachApp" class="app-shell coach-shell" hidden>
+    <div class="demo-banner"><span class="demo-dot"></span>Coach view · Interactive sample data</div>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><img src="brand-mark.svg" alt="" /></div>
+        <div class="brand-copy"><p class="brand-name">Coach Command Board</p><p class="brand-kicker">The Growth Academy</p></div>
+      </div>
+      <div class="coach-header-actions">
+        <button class="secondary-button" id="returnToClientButton">Client Demo</button>
+      </div>
+    </header>
+    <main>
+      <p class="eyebrow">Today’s academy status</p>
+      <h1>Know who needs you.</h1>
+      <p class="lead">Review submitted work, identify stalled clients and move each person to the correct next assignment.</p>
+
+      <section class="coach-summary">
+        <article class="metric-card"><strong>3</strong><span>Active clients</span></article>
+        <article class="metric-card"><strong id="coachNeedsAttention">1</strong><span>Needs attention</span></article>
+        <article class="metric-card"><strong id="coachAwaitingReview">0</strong><span>Awaiting review</span></article>
+      </section>
+
+      <section class="coach-layout">
+        <div class="panel coach-panel">
+          <p class="eyebrow">Client roster</p>
+          <h2>Current status</h2>
+          <div class="coach-client-list" id="coachClientList"></div>
+        </div>
+        <div class="panel coach-panel coach-detail" id="coachDetail"></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="assignmentDialog">
+    <div class="dialog-header">
+      <div><p class="eyebrow" id="dialogPhase" style="margin-bottom:5px">Phase 1 · Orientation</p><h2 id="dialogTitle">Current Reality Audit</h2></div>
+      <button class="icon-button" id="closeAssignmentButton" aria-label="Close assignment">×</button>
+    </div>
+    <div class="dialog-body">
+      <div id="assignmentFormWrap">
+        <div class="briefing" id="dialogBriefing">A strong operating plan starts with an honest baseline. Record what is true today before deciding what needs to change.</div>
+        <form id="assignmentForm">
+          <div class="form-section">
+            <h3 id="reflectionHeading">1. Current reality</h3>
+            <p id="reflectionPrompt">Describe what is working, what feels unclear and where the business is losing momentum.</p>
+            <textarea id="realityInput" required placeholder="Example: Sales are steady, but priorities change during the week and follow-through is inconsistent."></textarea>
+          </div>
+          <div class="form-section">
+            <h3 id="ratingHeading">2. Clarity baseline</h3>
+            <p id="ratingPrompt">How clearly can you identify the single most important business priority right now?</p>
+            <div class="range-row"><input id="clarityInput" type="range" min="1" max="10" value="6" /><div class="range-value" id="clarityValue">6</div></div>
+          </div>
+          <div class="form-section">
+            <h3 id="checkHeading">3. Areas to inspect</h3>
+            <p id="checkPrompt">Select every area that currently needs greater clarity or consistency.</p>
+            <div class="check-grid">
+              <label class="check-option"><input type="checkbox" name="areas" value="Direction and priorities" /> <span>Direction and priorities</span></label>
+              <label class="check-option"><input type="checkbox" name="areas" value="Execution and accountability" /> <span>Execution and accountability</span></label>
+              <label class="check-option"><input type="checkbox" name="areas" value="Leadership and communication" /> <span>Leadership and communication</span></label>
+              <label class="check-option"><input type="checkbox" name="areas" value="Time and personal capacity" /> <span>Time and personal capacity</span></label>
+            </div>
+          </div>
+          <div class="form-section">
+            <h3 id="commitmentHeading">4. Next commitment</h3>
+            <p id="commitmentPrompt">Name one action you will complete before the next coaching conversation.</p>
+            <div class="form-grid">
+              <input id="commitmentInput" type="text" required placeholder="One specific action" />
+              <input id="targetDateInput" type="date" required />
+            </div>
+          </div>
+          <button class="primary-button" type="submit">Submit for Instructor Review</button>
+        </form>
+      </div>
+      <div class="submission-confirmation" id="submissionConfirmation">
+        <div class="check-seal">✓</div>
+        <h2>Assignment submitted.</h2>
+        <p>Brendon can now review the work, leave feedback and advance you to the next assignment when the standard is met.</p>
+        <button class="primary-button" id="viewCoachButton">View Coach Review Queue</button>
+        <button class="text-button" id="closeConfirmationButton">Return to Today</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="menuDialog" class="menu-dialog">
+    <div class="dialog-header"><h2>Demo menu</h2><button class="icon-button" id="closeMenuButton" aria-label="Close menu">×</button></div>
+    <div class="dialog-body">
+      <div class="menu-list">
+        <button class="menu-item" id="installButton"><span>Install PWA<br><small>Add the demo to this device</small></span><span>＋</span></button>
+        <button class="menu-item" id="coachViewButton"><span>Open Coach View<br><small>Review progress and feedback</small></span><span>→</span></button>
+        <button class="menu-item" id="resetDemoButton"><span>Reset Demo<br><small>Restore the starting client journey</small></span><span>↺</span></button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const PROGRAM = {
+      phases: [
+        {
+          id: 1,
+          name: "Orientation",
+          method: "Introduction",
+          promise: "Learn the Standard",
+          description: "Instructor-led introduction to core theories, expectations, business safety checks and baseline operating standards.",
+          assignments: [
+            { id: "mission-brief", name: "Mission Brief", type: "Reflection", minutes: 8, summary: "Define what you are building, why it matters and the destination guiding the work." },
+            { id: "current-reality", name: "Current Reality Audit", type: "Audit", minutes: 8, summary: "Establish an honest baseline for the business before selecting the next priority." },
+            { id: "priority-risk", name: "Priority & Risk Scan", type: "Checklist", minutes: 7, summary: "Separate urgent noise from the priority that most affects forward movement." },
+            { id: "operating-standards", name: "Operating Standards", type: "Commitment", minutes: 10, summary: "Define the behaviors and measurable standards expected during the program." }
+          ]
+        },
+        {
+          id: 2,
+          name: "Drills",
+          method: "Repetition",
+          promise: "Practice the Standard",
+          description: "Repeated execution drills with regular instructor feedback so clear decisions and consistent follow-through become reliable skills.",
+          assignments: [
+            { id: "daily-priority", name: "Daily Priority Drill", type: "Drill", minutes: 5, summary: "Select and complete the highest-impact action before lower-value activity takes over." },
+            { id: "weekly-execution", name: "Weekly Execution Drill", type: "Scorecard", minutes: 10, summary: "Turn priorities into scheduled commitments and visible completion checks." },
+            { id: "decision-reps", name: "Decision Reps", type: "Scenario", minutes: 8, summary: "Practice making clear decisions with available information and a defined deadline." },
+            { id: "obstacle-debrief", name: "Obstacle Debrief", type: "Reflection", minutes: 8, summary: "Review where execution broke down and identify the next correction." },
+            { id: "instructor-debrief", name: "Instructor Debrief", type: "Feedback", minutes: 12, summary: "Review performance with Brendon and confirm the standard for the next cycle." }
+          ]
+        },
+        {
+          id: 3,
+          name: "Qualification",
+          method: "Testing",
+          promise: "Prove the Standard",
+          description: "Complex business tasks performed under time limits and strict evaluation to demonstrate independent operational readiness.",
+          assignments: [
+            { id: "timed-decision", name: "Timed Decision Evaluation", type: "Evaluation", minutes: 15, summary: "Make and defend a consequential business decision inside a defined window." },
+            { id: "live-challenge", name: "Live Business Challenge", type: "Field Test", minutes: 20, summary: "Apply the framework to a real problem currently affecting the business." },
+            { id: "leadership-pressure", name: "Leadership Under Pressure", type: "Simulation", minutes: 15, summary: "Communicate, assign ownership and act clearly during uncertainty." },
+            { id: "command-plan", name: "90-Day Command Plan", type: "Plan", minutes: 25, summary: "Build the next operating plan with outcomes, owners, checks and deadlines." },
+            { id: "final-review", name: "Final Qualification Review", type: "Review", minutes: 30, summary: "Demonstrate the ability to create clarity, execute, adjust and lead independently." }
+          ]
+        }
+      ]
+    };
+
+    const INITIAL_STATE = {
+      assignments: {
+        "mission-brief": {
+          status: "reviewed",
+          submittedAt: "2026-07-21T14:00:00",
+          reviewedAt: "2026-07-22T10:30:00",
+          feedback: "Your destination is strong. Keep the next 90 days centered on one measurable business result so every decision has a clear filter.",
+          responses: { reality: "Build a focused company that supports my life and develops a capable team.", clarity: 7, areas: ["Direction and priorities"], commitment: "Choose the primary 90-day business outcome", targetDate: "2026-07-25" }
+        },
+        "current-reality": { status: "available", responses: null, feedback: "" },
+        "priority-risk": { status: "locked", responses: null, feedback: "" },
+        "operating-standards": { status: "locked", responses: null, feedback: "" }
+      },
+      selectedCoachClient: "alex",
+      lastView: "today"
+    };
+
+    const DEMO_CLIENTS = [
+      { id: "alex", initials: "AM", name: "Alex Morgan", phase: "Orientation", fixedStatus: null },
+      { id: "sarah", initials: "SK", name: "Sarah Kim", phase: "Drills", fixedStatus: "attention", detail: "No activity for 7 days", next: "Weekly Execution Drill" },
+      { id: "michael", initials: "MR", name: "Michael Reed", phase: "Qualification", fixedStatus: "track", detail: "On track", next: "Final Qualification Review" }
+    ];
+
+    const storageKey = "growthAcademyDemoV1";
+    let deferredInstallPrompt = null;
+    let state = loadState();
+
+    function clone(value) { return JSON.parse(JSON.stringify(value)); }
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(storageKey);
+        if (!saved) return clone(INITIAL_STATE);
+        const parsed = JSON.parse(saved);
+        return { ...clone(INITIAL_STATE), ...parsed, assignments: { ...clone(INITIAL_STATE.assignments), ...(parsed.assignments || {}) } };
+      } catch { return clone(INITIAL_STATE); }
+    }
+    function saveState() { try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch {} }
+
+    function allAssignments() { return PROGRAM.phases.flatMap(phase => phase.assignments.map(item => ({ ...item, phase }))); }
+    function assignmentById(id) { return allAssignments().find(item => item.id === id); }
+    function statusOf(id) { return state.assignments[id]?.status || "locked"; }
+    function reviewedAssignments() { return allAssignments().filter(a => statusOf(a.id) === "reviewed"); }
+    function submittedAssignments() { return allAssignments().filter(a => statusOf(a.id) === "submitted"); }
+    function availableAssignments() { return allAssignments().filter(a => ["available", "in_progress"].includes(statusOf(a.id))); }
+    function getCurrentAssignment() { return submittedAssignments()[0] || availableAssignments()[0] || allAssignments().find(a => statusOf(a.id) === "locked"); }
+    function currentPhase() { return getCurrentAssignment()?.phase || PROGRAM.phases[0]; }
+    function latestFeedback() {
+      const reviewed = reviewedAssignments().filter(a => state.assignments[a.id]?.feedback);
+      return reviewed[reviewed.length - 1] || assignmentById("mission-brief");
+    }
+    function phaseReviewedCount(phaseId) { return PROGRAM.phases.find(p => p.id === phaseId).assignments.filter(a => statusOf(a.id) === "reviewed").length; }
+    function phasePercent(phaseId) {
+      const phase = PROGRAM.phases.find(p => p.id === phaseId);
+      return Math.round((phaseReviewedCount(phaseId) / phase.assignments.length) * 100);
+    }
+    function overallPercent() { return Math.round((reviewedAssignments().length / allAssignments().length) * 100); }
+
+    function setRing(el, value) { el.style.setProperty("--pct", String(value)); }
+    function statusLabel(status) {
+      return ({ available: "Ready", in_progress: "In progress", submitted: "Awaiting review", reviewed: "Reviewed", locked: "Locked" })[status] || status;
+    }
+    function statusIcon(status) {
+      return ({ reviewed: "✓", submitted: "…", available: "→", in_progress: "→", locked: "•" })[status] || "•";
+    }
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove("show"), 2300);
+    }
+
+    function renderToday() {
+      const item = getCurrentAssignment();
+      const itemState = state.assignments[item.id] || { status: "locked" };
+      const phase = item.phase;
+      document.getElementById("currentPhasePill").textContent = `Phase ${phase.id} · ${phase.name}`;
+      const statusPill = document.getElementById("currentStatusPill");
+      statusPill.textContent = statusLabel(itemState.status);
+      statusPill.className = "status-pill" + (itemState.status === "submitted" ? " waiting" : itemState.status === "reviewed" ? " complete" : "");
+      document.getElementById("currentAssignmentTitle").textContent = item.name;
+      document.getElementById("currentAssignmentCopy").textContent = item.summary;
+      document.getElementById("assignmentTime").textContent = `${item.minutes} minutes`;
+      const btn = document.getElementById("continueButton");
+      if (itemState.status === "submitted") {
+        btn.textContent = "View Submission Status →";
+      } else if (itemState.status === "locked") {
+        btn.textContent = "Awaiting Phase Advancement";
+        btn.disabled = true;
+      } else {
+        btn.textContent = "Continue Training →";
+        btn.disabled = false;
+      }
+
+      const phasePct = phasePercent(phase.id);
+      setRing(document.getElementById("phaseProgressRing"), phasePct);
+      document.getElementById("phaseProgressValue").textContent = `${phasePct}%`;
+      document.getElementById("phaseProgressTitle").textContent = `Phase ${phase.id} in progress`;
+      document.getElementById("phaseProgressSubtitle").textContent = phase.promise;
+      document.getElementById("phaseProgressBar").style.width = `${phasePct}%`;
+      document.getElementById("phaseProgressCaption").textContent = `${phaseReviewedCount(phase.id)} of ${phase.assignments.length} assignments reviewed`;
+
+      const feedbackItem = latestFeedback();
+      document.getElementById("feedbackAssignment").textContent = feedbackItem.name;
+      document.getElementById("feedbackText").textContent = state.assignments[feedbackItem.id]?.feedback || "Instructor feedback will appear after the assignment is reviewed.";
+      document.getElementById("feedbackMeta").textContent = `Reviewed by Brendon · Phase ${feedbackItem.phase.id}`;
+    }
+
+    function renderAcademy() {
+      const list = document.getElementById("phaseList");
+      const activePhaseId = currentPhase().id;
+      list.innerHTML = PROGRAM.phases.map(phase => {
+        const active = phase.id === activePhaseId;
+        const expanded = active;
+        const reviewed = phaseReviewedCount(phase.id);
+        const phaseUnlocked = phase.id <= activePhaseId;
+        return `
+          <article class="phase-card ${active ? "active" : ""} ${expanded ? "expanded" : ""}" data-phase-card="${phase.id}">
+            <button class="phase-header" data-toggle-phase="${phase.id}" aria-expanded="${expanded}">
+              <div class="phase-number">${phase.id}</div>
+              <div>
+                <div class="phase-title">${phase.name}</div>
+                <div class="phase-subtitle">${phase.promise}</div>
+                <div class="phase-tag">${phase.method} · ${phaseUnlocked ? `${reviewed}/${phase.assignments.length} reviewed` : "Future phase"}</div>
+              </div>
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="phase-body">
+              <p class="phase-description">${phase.description}</p>
+              <ul class="assignment-list">
+                ${phase.assignments.map(a => {
+                  const status = statusOf(a.id);
+                  const locked = status === "locked";
+                  const current = ["available", "in_progress", "submitted"].includes(status);
+                  return `<li class="assignment-row ${current ? "current" : ""} ${locked ? "locked" : ""}">
+                    <span class="state-dot ${status === "reviewed" ? "reviewed" : status === "submitted" ? "submitted" : current ? "current" : ""}">${statusIcon(status)}</span>
+                    <div><div class="assignment-row-title">${a.name}</div><div class="assignment-row-meta">${a.type} · ${statusLabel(status)}</div></div>
+                    ${!locked && current ? `<button data-open-assignment="${a.id}">${status === "submitted" ? "Status" : "Open"}</button>` : ""}
+                  </li>`;
+                }).join("")}
+              </ul>
+            </div>
+          </article>`;
+      }).join("");
+    }
+
+    function renderProgress() {
+      const pct = overallPercent();
+      const phase = currentPhase();
+      setRing(document.getElementById("overallProgressRing"), pct);
+      document.getElementById("overallProgressValue").textContent = `${pct}%`;
+      document.getElementById("overallProgressTitle").textContent = phase.name;
+      document.getElementById("overallProgressSubtitle").textContent = phase.promise;
+      document.getElementById("overallProgressBar").style.width = `${pct}%`;
+      document.getElementById("overallProgressCaption").textContent = `${reviewedAssignments().length} of ${allAssignments().length} assignments reviewed`;
+      document.getElementById("statCompleted").textContent = reviewedAssignments().length;
+      document.getElementById("statWaiting").textContent = submittedAssignments().length;
+      document.getElementById("statPhase").textContent = phase.id;
+      document.getElementById("statNext").textContent = availableAssignments().length;
+
+      const timeline = document.getElementById("progressTimeline");
+      const reviewed = reviewedAssignments();
+      timeline.innerHTML = reviewed.length ? reviewed.map(item => `<li><span class="timeline-marker"></span><div><h3>${item.name}</h3><p>${item.phase.name} · Standard reviewed and completed</p></div></li>`).join("") : `<li><div><p>No assignments reviewed yet.</p></div></li>`;
+      const feedback = latestFeedback();
+      document.getElementById("progressFeedbackCard").innerHTML = `<div class="feedback-icon">“</div><div><h3>${feedback.name}</h3><p>${state.assignments[feedback.id]?.feedback || "Feedback will appear after review."}</p><div class="feedback-meta">Reviewed by Brendon · Phase ${feedback.phase.id}</div></div>`;
+    }
+
+    function getAlexStatus() {
+      if (submittedAssignments().length) return { key: "review", label: "Awaiting review", detail: `${submittedAssignments()[0].name} submitted`, next: "Review assignment" };
+      const next = getCurrentAssignment();
+      return { key: "track", label: "On track", detail: `Phase ${next.phase.id} · ${next.phase.name}`, next: next.name };
+    }
+
+    function renderCoach() {
+      const alexStatus = getAlexStatus();
+      document.getElementById("coachAwaitingReview").textContent = submittedAssignments().length ? 1 : 0;
+      document.getElementById("coachNeedsAttention").textContent = 1;
+      const roster = document.getElementById("coachClientList");
+      roster.innerHTML = DEMO_CLIENTS.map(client => {
+        const status = client.id === "alex" ? alexStatus : { key: client.fixedStatus, label: client.fixedStatus === "attention" ? "Needs attention" : "On track", detail: client.detail, next: client.next };
+        return `<button class="coach-client-card ${state.selectedCoachClient === client.id ? "selected" : ""}" data-client-id="${client.id}">
+          <span class="avatar">${client.initials}</span>
+          <span><span class="client-name">${client.name}</span><span class="client-meta">${status.detail}</span></span>
+          <span class="client-status ${status.key}">${status.label}</span>
+        </button>`;
+      }).join("");
+      renderCoachDetail();
+    }
+
+    function renderCoachDetail() {
+      const detail = document.getElementById("coachDetail");
+      const clientId = state.selectedCoachClient || "alex";
+      const client = DEMO_CLIENTS.find(c => c.id === clientId);
+      if (clientId !== "alex") {
+        detail.innerHTML = `<div class="client-detail-head"><div><p class="eyebrow">Client detail</p><h2>${client.name}</h2><p>${client.phase} · ${client.detail}</p></div><span class="client-status ${client.fixedStatus}">${client.fixedStatus === "attention" ? "Needs attention" : "On track"}</span></div>
+        <div class="detail-section"><h3>Next coach action</h3><div class="response-block"><strong>${client.next}</strong><p>${client.fixedStatus === "attention" ? "Send a direct follow-up and confirm the next scheduled training action." : "No intervention required. Continue monitoring progress."}</p></div></div>`;
+        return;
+      }
+      const pending = submittedAssignments()[0];
+      const current = getCurrentAssignment();
+      if (!pending) {
+        detail.innerHTML = `<div class="client-detail-head"><div><p class="eyebrow">Client detail</p><h2>Alex Morgan</h2><p>Phase ${current.phase.id} · ${current.phase.name}</p></div><span class="client-status track">On track</span></div>
+          <div class="detail-section"><h3>Current assignment</h3><div class="response-block"><strong>${current.name}</strong><p>${current.summary}</p></div></div>
+          <div class="detail-section"><h3>Latest feedback</h3><div class="response-block"><strong>${latestFeedback().name}</strong><p>${state.assignments[latestFeedback().id]?.feedback}</p></div></div>`;
+        return;
+      }
+      const data = state.assignments[pending.id].responses || {};
+      detail.innerHTML = `<div class="client-detail-head"><div><p class="eyebrow">Awaiting review</p><h2>Alex Morgan</h2><p>Phase ${pending.phase.id} · ${pending.phase.name}</p></div><span class="client-status review">Review required</span></div>
+        <div class="detail-section"><h3>${pending.name}</h3>
+          <div class="response-block"><strong>Current reality</strong><p>${escapeHtml(data.reality || "No response")}</p></div>
+          <div class="response-block"><strong>Clarity baseline</strong><p>${escapeHtml(String(data.clarity || "—"))} / 10</p></div>
+          <div class="response-block"><strong>Areas selected</strong><p>${escapeHtml((data.areas || []).join(", ") || "None selected")}</p></div>
+          <div class="response-block"><strong>Commitment</strong><p>${escapeHtml(data.commitment || "—")} · Target ${escapeHtml(data.targetDate || "—")}</p></div>
+        </div>
+        <div class="detail-section"><h3>Instructor feedback</h3><textarea id="coachFeedbackInput">You have identified the real gap: priorities are not staying visible long enough to drive consistent action. Move forward by selecting one priority and assigning a weekly completion check.</textarea><button class="primary-button" id="reviewAdvanceButton">Review & Advance Client</button></div>`;
+      document.getElementById("reviewAdvanceButton").addEventListener("click", reviewAndAdvance);
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>'"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[c]);
+    }
+
+    function reviewAndAdvance() {
+      const pending = submittedAssignments()[0];
+      if (!pending) return;
+      const feedback = document.getElementById("coachFeedbackInput").value.trim();
+      state.assignments[pending.id].status = "reviewed";
+      state.assignments[pending.id].feedback = feedback || "Standard reviewed. Continue to the next assignment.";
+      state.assignments[pending.id].reviewedAt = new Date().toISOString();
+      const phase = pending.phase;
+      const index = phase.assignments.findIndex(a => a.id === pending.id);
+      const nextInPhase = phase.assignments[index + 1];
+      if (nextInPhase) {
+        state.assignments[nextInPhase.id] = { status: "available", responses: null, feedback: "" };
+      } else {
+        const nextPhase = PROGRAM.phases.find(p => p.id === phase.id + 1);
+        if (nextPhase) state.assignments[nextPhase.assignments[0].id] = { status: "available", responses: null, feedback: "" };
+      }
+      saveState();
+      renderAll();
+      showToast(`${pending.name} reviewed. Next assignment unlocked.`);
+    }
+
+    const ASSIGNMENT_FORM_COPY = {
+      "current-reality": {
+        briefing: "A strong operating plan starts with an honest baseline. Record what is true today before deciding what needs to change.",
+        reflectionHeading: "1. Current reality",
+        reflectionPrompt: "Describe what is working, what feels unclear and where the business is losing momentum.",
+        ratingHeading: "2. Clarity baseline",
+        ratingPrompt: "How clearly can you identify the single most important business priority right now?",
+        checkHeading: "3. Areas to inspect",
+        checkPrompt: "Select every area that currently needs greater clarity or consistency.",
+        commitmentHeading: "4. Next commitment",
+        commitmentPrompt: "Name one action you will complete before the next coaching conversation.",
+        placeholder: "Example: Sales are steady, but priorities change during the week and follow-through is inconsistent."
+      },
+      "priority-risk": {
+        briefing: "Separate the issue that is loudest from the issue that most threatens progress. Identify the priority Brendan should help you address next.",
+        reflectionHeading: "1. Priority and risk",
+        reflectionPrompt: "Describe the issue creating the greatest drag, risk or distraction in the business right now.",
+        ratingHeading: "2. Urgency check",
+        ratingPrompt: "How quickly will this issue affect performance if it is not addressed?",
+        checkHeading: "3. Areas affected",
+        checkPrompt: "Select every business area being affected by this issue.",
+        commitmentHeading: "4. Immediate action",
+        commitmentPrompt: "Name the first action you will take to reduce the risk or clarify the priority.",
+        placeholder: "Example: Too many priorities are competing for the team’s attention, so important work is being restarted instead of finished."
+      },
+      "operating-standards": {
+        briefing: "Academy progress requires a visible standard. Define the behaviors and results you will use to judge whether execution is strong enough.",
+        reflectionHeading: "1. Define the standard",
+        reflectionPrompt: "Describe what strong performance should look like in your business during the next 90 days.",
+        ratingHeading: "2. Standard confidence",
+        ratingPrompt: "How confident are you that your team currently understands this standard?",
+        checkHeading: "3. Standards required",
+        checkPrompt: "Select the areas where a clearer standard is required.",
+        commitmentHeading: "4. Publish the standard",
+        commitmentPrompt: "Name the first standard you will document or communicate and choose a target date.",
+        placeholder: "Example: Every weekly priority has one owner, one measurable finish line and a Friday completion check."
+      }
+    };
+
+    function applyAssignmentFormCopy(item) {
+      const copy = ASSIGNMENT_FORM_COPY[item.id] || {
+        briefing: item.summary,
+        reflectionHeading: "1. Assignment reflection",
+        reflectionPrompt: "Describe what you observed, decided or completed during this assignment.",
+        ratingHeading: "2. Readiness check",
+        ratingPrompt: "How confident are you that you can apply this skill consistently?",
+        checkHeading: "3. Areas involved",
+        checkPrompt: "Select every area connected to this assignment.",
+        commitmentHeading: "4. Next commitment",
+        commitmentPrompt: "Name the action you will complete before the next coaching conversation.",
+        placeholder: "Record the most important observation or decision from this assignment."
+      };
+      document.getElementById("dialogBriefing").textContent = copy.briefing;
+      document.getElementById("reflectionHeading").textContent = copy.reflectionHeading;
+      document.getElementById("reflectionPrompt").textContent = copy.reflectionPrompt;
+      document.getElementById("ratingHeading").textContent = copy.ratingHeading;
+      document.getElementById("ratingPrompt").textContent = copy.ratingPrompt;
+      document.getElementById("checkHeading").textContent = copy.checkHeading;
+      document.getElementById("checkPrompt").textContent = copy.checkPrompt;
+      document.getElementById("commitmentHeading").textContent = copy.commitmentHeading;
+      document.getElementById("commitmentPrompt").textContent = copy.commitmentPrompt;
+      document.getElementById("realityInput").placeholder = copy.placeholder;
+    }
+
+    function openAssignment() {
+      const item = getCurrentAssignment();
+      const itemState = state.assignments[item.id];
+      document.getElementById("dialogPhase").textContent = `Phase ${item.phase.id} · ${item.phase.name}`;
+      document.getElementById("dialogTitle").textContent = item.name;
+      applyAssignmentFormCopy(item);
+      const formWrap = document.getElementById("assignmentFormWrap");
+      const confirmation = document.getElementById("submissionConfirmation");
+      if (itemState.status === "submitted") {
+        formWrap.style.display = "none";
+        confirmation.classList.add("show");
+      } else {
+        formWrap.style.display = "block";
+        confirmation.classList.remove("show");
+      }
+      document.getElementById("assignmentDialog").showModal();
+    }
+
+    function submitAssignment(event) {
+      event.preventDefault();
+      const current = getCurrentAssignment();
+      const areas = [...document.querySelectorAll('input[name="areas"]:checked')].map(input => input.value);
+      if (!areas.length) { showToast("Select at least one area to inspect."); return; }
+      state.assignments[current.id] = {
+        status: "submitted",
+        submittedAt: new Date().toISOString(),
+        reviewedAt: null,
+        feedback: "",
+        responses: {
+          reality: document.getElementById("realityInput").value.trim(),
+          clarity: Number(document.getElementById("clarityInput").value),
+          areas,
+          commitment: document.getElementById("commitmentInput").value.trim(),
+          targetDate: document.getElementById("targetDateInput").value
+        }
+      };
+      saveState();
+      document.getElementById("assignmentFormWrap").style.display = "none";
+      document.getElementById("submissionConfirmation").classList.add("show");
+      renderAll();
+    }
+
+    function renderAll() { renderToday(); renderAcademy(); renderProgress(); renderCoach(); }
+
+    function switchView(name) {
+      state.lastView = name;
+      saveState();
+      document.querySelectorAll(".view").forEach(view => view.classList.toggle("active", view.dataset.view === name));
+      document.querySelectorAll(".nav-button").forEach(btn => btn.classList.toggle("active", btn.dataset.nav === name));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openCoachView() {
+      document.getElementById("menuDialog").close();
+      document.getElementById("assignmentDialog").close();
+      document.getElementById("clientApp").hidden = true;
+      document.getElementById("coachApp").hidden = false;
+      renderCoach();
+      window.scrollTo(0, 0);
+    }
+    function returnToClient() {
+      document.getElementById("coachApp").hidden = true;
+      document.getElementById("clientApp").hidden = false;
+      switchView("today");
+    }
+
+    document.getElementById("menuButton").addEventListener("click", () => document.getElementById("menuDialog").showModal());
+    document.getElementById("closeMenuButton").addEventListener("click", () => document.getElementById("menuDialog").close());
+    document.getElementById("closeAssignmentButton").addEventListener("click", () => document.getElementById("assignmentDialog").close());
+    document.getElementById("closeConfirmationButton").addEventListener("click", () => document.getElementById("assignmentDialog").close());
+    document.getElementById("continueButton").addEventListener("click", openAssignment);
+    document.getElementById("assignmentForm").addEventListener("submit", submitAssignment);
+    document.getElementById("clarityInput").addEventListener("input", event => document.getElementById("clarityValue").textContent = event.target.value);
+    document.getElementById("coachViewButton").addEventListener("click", openCoachView);
+    document.getElementById("viewCoachButton").addEventListener("click", openCoachView);
+    document.getElementById("returnToClientButton").addEventListener("click", returnToClient);
+    document.getElementById("resetDemoButton").addEventListener("click", () => {
+      if (!confirm("Reset the demo to its starting state?")) return;
+      state = clone(INITIAL_STATE);
+      saveState();
+      document.getElementById("assignmentForm").reset();
+      document.getElementById("clarityValue").textContent = "6";
+      document.getElementById("targetDateInput").value = defaultDate();
+      renderAll();
+      document.getElementById("menuDialog").close();
+      switchView("today");
+      showToast("Demo reset.");
+    });
+    document.querySelectorAll(".nav-button").forEach(button => button.addEventListener("click", () => switchView(button.dataset.nav)));
+
+    document.addEventListener("click", event => {
+      const phaseToggle = event.target.closest("[data-toggle-phase]");
+      if (phaseToggle) {
+        const card = document.querySelector(`[data-phase-card="${phaseToggle.dataset.togglePhase}"]`);
+        const expanded = card.classList.toggle("expanded");
+        phaseToggle.setAttribute("aria-expanded", expanded);
+      }
+      const assignmentButton = event.target.closest("[data-open-assignment]");
+      if (assignmentButton) openAssignment();
+      const clientButton = event.target.closest("[data-client-id]");
+      if (clientButton) {
+        state.selectedCoachClient = clientButton.dataset.clientId;
+        saveState();
+        renderCoach();
+      }
+    });
+
+    window.addEventListener("beforeinstallprompt", event => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+    });
+    document.getElementById("installButton").addEventListener("click", async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        document.getElementById("menuDialog").close();
+      } else {
+        const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+        alert(isIOS ? "On iPhone or iPad: tap Share, then choose Add to Home Screen." : "Use your browser menu and choose Install app or Add to Home Screen.");
+      }
+    });
+
+    function defaultDate() {
+      const date = new Date();
+      date.setDate(date.getDate() + 5);
+      return date.toISOString().slice(0, 10);
+    }
+    document.getElementById("targetDateInput").value = defaultDate();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    }
+
+    renderAll();
+    switchView(state.lastView || "today");
+  </script>
+</body>
+</html>
